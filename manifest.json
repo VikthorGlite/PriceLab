@@ -1,0 +1,24 @@
+{
+  "name": "PriceLab · Simulator Tarif",
+  "short_name": "PriceLab",
+  "description": "Simulator tarif și reduceri Booking.com",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#003580",
+  "theme_color": "#003580",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

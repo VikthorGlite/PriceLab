@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PriceLab · Simulator Tarif</title>
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Theme color -->
+<meta name="theme-color" content="#003580">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- iOS PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PriceLab">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
+
+<!-- Favicon standard -->
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+button,input,select{font-family:inherit;font-size:inherit}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+
+/* ── BOOKING BLUE PALETTE ───────────────────────────── */
+:root{
+  /* Booking.com blues */
+  --bk-dark:#003580;   /* deep navy header */
+  --bk-mid:#006ce4;    /* primary action blue */
+  --bk-bright:#0071c2; /* link/focus blue */
+  --bk-light:#e8f4ff;  /* very light blue bg */
+  --bk-lt2:#d0e7ff;    /* border/accent light */
+
+  /* Greens (prices, savings) */
+  --g-dark:#008009;
+  --g-mid:#2d9e2d;
+  --g-lt:#ebf9eb;
+
+  /* Reds */
+  --r-dark:#c0392b;
+  --r-lt:#fdf0ee;
+
+  /* Grays */
+  --n50:#f5f5f5;
+  --n100:#e8e8e8;
+  --n200:#d4d4d4;
+  --n300:#b0b0b0;
+  --n400:#8c8c8c;
+  --n500:#6e6e6e;
+  --n600:#505050;
+  --n700:#3c3c3c;
+  --n900:#1a1a1a;
+  --white:#fff;
+  --border:#d9d9d9;
+
+  /* Card accent colors */
+  --c1-border:#93c5fd; --c1-bg:#eff6ff; --c1-accent:#1d4ed8;
+  --c2-border:#a5b4fc; --c2-bg:#eef2ff; --c2-accent:#4338ca;
+  --c3-border:#6ee7b7; --c3-bg:#ecfdf5; --c3-accent:#059669;
+  --c4-border:#fcd34d; --c4-bg:#fffbeb; --c4-accent:#b45309;
+  --c5-border:#c4b5fd; --c5-bg:#f5f3ff; --c5-accent:#7c3aed;
+  --c6-border:#f9a8d4; --c6-bg:#fdf2f8; --c6-accent:#be185d;
+  --c7-border:#67e8f9; --c7-bg:#ecfeff; --c7-accent:#0e7490;
+  --c8-border:#fca5a5; --c8-bg:#fff1f2; --c8-accent:#dc2626;
+  --c9-border:#86efac; --c9-bg:#f0fdf4; --c9-accent:#15803d;
+  --c10-border:#fdba74;--c10-bg:#fff7ed;--c10-accent:#c2410c;
+
+  /* Standard Rate */
+  --sr-bg:#fff8e6; --sr-border:#f5c842; --sr-accent:#b45309;
+  --sr-dark:#92400e;
+
+  --r4:4px;--r6:6px;--r8:8px;--r12:12px;--r16:16px;--rf:9999px;
+  --sh:0 2px 8px rgba(0,0,0,.08);
+  --sh2:0 4px 16px rgba(0,0,0,.12);
+  --fn:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --sb:env(safe-area-inset-bottom,0px);
+}
+
+body{font-family:var(--fn);background:#f2f2f2;color:var(--n900);font-size:14px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* ═══════════════════ HEADER ════════════════════════ */
+.hdr{background:var(--bk-dark);padding:0 16px;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(0,30,100,.4);}
+.hdr-in{max-width:1100px;margin:0 auto;height:56px;display:flex;align-items:center;gap:12px;}
+.hdr-logo{
+  width:36px;height:36px;background:var(--bk-mid);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.2);
+}
+.hdr-logo svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.hdr-name{font-size:19px;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1;}
+.hdr-name em{font-style:normal;color:#70b8ff;}
+.hdr-tag{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;line-height:1;}
+
+/* ═══════════════════ PAGE ══════════════════════════ */
+.page{max-width:1100px;margin:0 auto;padding:16px 14px calc(80px + var(--sb));}
+
+/* ═══════════════════ HERO ══════════════════════════ */
+.hero{
+  background:var(--bk-dark);
+  border-radius:var(--r12);padding:22px 20px 18px;
+  margin-bottom:16px;position:relative;overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,30,100,.3);
+}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(0,108,228,.25) 0%,transparent 70%);}
+.hero-in{position:relative;z-index:1;}
+.hero-row{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
+.hero-ico{width:48px;height:48px;flex-shrink:0;background:var(--bk-mid);border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.hero-ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.hero-h1{font-size:21px;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.2;margin-bottom:4px;}
+.hero-sub{font-size:12px;color:rgba(255,255,255,.6);}
+.hero-div{height:1px;background:rgba(255,255,255,.1);margin-bottom:13px;}
+.hero-desc{font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.65;}
+.hero-desc strong{color:#fff;}
+.hero-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;}
+.hero-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--rf);padding:4px 12px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.8);}
+
+/* ═══════════════════ GRID ══════════════════════════ */
+.mg{display:grid;grid-template-columns:1fr 306px;gap:14px;align-items:start;}
+@media(max-width:760px){.mg{grid-template-columns:1fr;}}
+
+/* ═══════════════════ PANEL CARD ════════════════════ */
+.pcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r12);overflow:hidden;margin-bottom:14px;box-shadow:var(--sh);}
+.pcard:last-child{margin-bottom:0;}
+.pch{padding:12px 16px 10px;border-bottom:1px solid var(--n100);background:var(--n50);}
+.pcb{padding:14px 16px 18px;}
+.pct{font-size:15px;font-weight:700;color:var(--n900);margin-bottom:2px;}
+.pcs{font-size:13px;color:var(--n500);line-height:1.5;}
+.pcs strong{color:var(--n900);}
+
+/* step chip */
+.sc{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 5px;background:var(--bk-light);border-radius:var(--rf);font-size:12px;font-weight:700;color:var(--bk-dark);margin-bottom:8px;}
+.sn{width:21px;height:21px;background:var(--bk-mid);color:#fff;border-radius:50%;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+
+/* ═══════════════════ RATE INPUT ════════════════════ */
+.rw{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden;background:var(--white);margin-top:10px;transition:border-color .15s,box-shadow .15s;}
+.rw:focus-within{border-color:var(--bk-mid);box-shadow:0 0 0 3px rgba(0,108,228,.15);}
+.rw.err{border-color:var(--r-dark)!important;box-shadow:0 0 0 3px rgba(192,57,43,.1)!important;}
+.rw input{flex:1;border:none;outline:none;padding:13px 12px;font-size:18px;font-weight:700;color:var(--n900);background:transparent;width:0;}
+.rw input::placeholder{color:var(--n300);font-weight:400;font-size:15px;}
+.rc{padding:13px 14px;font-size:13px;font-weight:700;color:var(--n500);background:var(--n50);border-left:1px solid var(--border);letter-spacing:.05em;}
+.em{font-size:12px;color:var(--r-dark);margin-top:6px;display:none;align-items:center;gap:5px;}
+.em.show{display:flex;}
+
+/* ═══════════════════ SECTIONS ══════════════════════ */
+.sec{margin-top:16px;}
+.stit{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--n400);margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.ssub{font-size:11.5px;color:var(--n400);margin-bottom:9px;}
+.sdiv{height:1px;background:var(--n100);margin:14px 0;}
+.id{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--n300);font-size:9px;font-weight:700;color:var(--n400);cursor:default;}
+
+/* deal row */
+.dr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--n100);min-height:50px;}
+.dr:last-child{border-bottom:none;}
+.dl{flex:1;font-size:14px;color:var(--n600);line-height:1.3;}
+.dr.on .dl{color:var(--n900);font-weight:600;}
+
+/* toggle */
+.tog{position:relative;width:46px;height:26px;flex-shrink:0;cursor:pointer;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.tt{position:absolute;inset:0;background:var(--n300);border-radius:13px;transition:background .2s;cursor:pointer;}
+.tt::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s;}
+.tog input:checked+.tt{background:var(--bk-mid);}
+.tog input:checked+.tt::after{transform:translateX(20px);}
+
+/* discount field */
+.df{display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--r4);overflow:hidden;width:82px;flex-shrink:0;background:var(--white);opacity:.3;pointer-events:none;transition:opacity .2s;}
+.df.on{opacity:1;pointer-events:auto;}
+.df input{width:0;flex:1;border:none;outline:none;padding:8px 5px;font-size:14px;font-weight:600;color:var(--n900);text-align:right;background:transparent;}
+.dfp{padding:8px 7px;font-size:12px;font-weight:700;color:var(--n400);background:var(--n50);border-left:1px solid var(--border);}
+
+/* genius select */
+.gs{display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--r4);overflow:hidden;width:82px;flex-shrink:0;background:var(--white);opacity:.3;pointer-events:none;transition:opacity .2s;}
+.gs.on{opacity:1;pointer-events:auto;}
+.gs select{width:0;flex:1;border:none;outline:none;padding:8px 2px 8px 7px;font-size:14px;font-weight:600;color:var(--n900);cursor:pointer;appearance:none;background:transparent;}
+.gsp{padding:8px 7px;font-size:12px;font-weight:700;color:var(--n400);background:var(--n50);border-left:1px solid var(--border);}
+
+/* personal block */
+.pc{background:var(--bk-light);border:1.5px solid var(--bk-lt2);border-radius:var(--r12);padding:14px;margin-top:14px;}
+.pc-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.pb{background:var(--bk-mid);color:#fff;font-size:9.5px;font-weight:800;padding:2px 9px;border-radius:var(--rf);letter-spacing:.06em;text-transform:uppercase;}
+.ptit{font-size:14px;font-weight:700;color:var(--n900);}
+.psub{font-size:12px;color:var(--n500);margin:4px 0 12px;}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px;}
+.pill{border:1.5px solid var(--border);border-radius:var(--rf);padding:7px 14px;font-size:13px;font-weight:600;color:var(--n600);background:var(--white);cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent;user-select:none;}
+.pill:active{transform:scale(.95);}
+.pill.sel{background:var(--bk-mid);border-color:var(--bk-mid);color:#fff;box-shadow:0 2px 8px rgba(0,108,228,.3);}
+.prow{display:flex;align-items:center;gap:10px;}
+.plbl{flex:1;font-size:14px;color:var(--n700);}
+
+/* mobile breakdown btn */
+.mdb-btn{display:none;background:none;border:1.5px solid var(--bk-mid);color:var(--bk-mid);font-size:12px;font-weight:700;padding:7px 14px;border-radius:var(--rf);cursor:pointer;margin-top:12px;-webkit-tap-highlight-color:transparent;}
+.mdb-panel{display:none;background:var(--n50);border:1px solid var(--border);border-radius:var(--r8);padding:13px;margin-top:10px;}
+.mdb-panel.open{display:block;}
+@media(max-width:760px){.mdb-btn{display:inline-block;}}
+
+/* ═══════════════════ RESULT PANEL ══════════════════ */
+.rp{background:var(--white);border:1px solid var(--border);border-radius:var(--r12);overflow:hidden;position:sticky;top:68px;box-shadow:var(--sh);}
+.rph{padding:12px 16px 10px;border-bottom:1px solid var(--n100);background:var(--n50);}
+.rpb{padding:14px 16px 18px;}
+.r-intro{font-size:12px;color:var(--n500);line-height:1.65;margin-bottom:12px;}
+.r-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--n400);margin-bottom:5px;}
+.r-price{font-size:36px;font-weight:900;color:var(--n900);line-height:1;letter-spacing:-.02em;}
+.r-price.empty{font-size:20px;font-weight:400;color:var(--n300);}
+.r-cur{font-size:18px;font-weight:500;color:var(--n500);margin-left:3px;}
+
+/* savings box */
+.svbox{display:none;background:var(--g-lt);border:1px solid #b7dfb7;border-radius:var(--r8);padding:12px 14px;margin:11px 0;align-items:center;gap:10px;}
+.svbox.show{display:flex;}
+.sv-ico{font-size:22px;flex-shrink:0;}
+.sv-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g-dark);margin-bottom:2px;}
+.sv-amt{font-size:22px;font-weight:900;color:var(--g-dark);line-height:1;letter-spacing:-.02em;}
+.sv-pct{font-size:11px;color:var(--g-mid);font-weight:600;margin-top:2px;}
+
+.rdl{font-size:12px;color:var(--n600);margin-bottom:10px;}
+.rdl strong{color:var(--bk-bright);}
+.ib{background:var(--bk-light);border:1px solid var(--bk-lt2);border-radius:var(--r8);padding:10px 12px;font-size:12px;color:var(--n700);display:none;gap:8px;margin-bottom:11px;line-height:1.5;align-items:flex-start;}
+.ib.show{display:flex;}
+.ib-ico{color:var(--bk-bright);font-size:15px;flex-shrink:0;}
+.ib strong{font-weight:700;}
+
+.bk{display:none;border-top:1px solid var(--n100);padding-top:12px;margin-top:4px;}
+.bk.show{display:block;}
+.bkh{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--n400);margin-bottom:9px;}
+.bkr{display:flex;justify-content:space-between;font-size:12px;color:var(--n600);padding:3.5px 0;}
+.bkv{font-weight:700;color:var(--bk-bright);}
+.bkr.base .bkv{color:var(--n500);font-weight:400;}
+.bkr.tot{border-top:1px solid var(--n100);margin-top:6px;padding-top:8px;font-weight:800;font-size:13px;color:var(--n900);}
+.bkr.tot .bkv{color:var(--bk-dark);}
+
+/* ═══════════════════ TRAVELER SECTION ══════════════ */
+.ts{background:var(--white);border:1px solid var(--border);border-radius:var(--r12);overflow:hidden;margin-bottom:14px;box-shadow:var(--sh);}
+.tsh{padding:14px 16px 12px;border-bottom:1px solid var(--n100);background:var(--n50);display:flex;align-items:flex-start;gap:12px;}
+.tsh-ico{width:40px;height:40px;flex-shrink:0;background:var(--bk-mid);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.tsh-ico svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.tsh-tit{font-size:15px;font-weight:800;color:var(--n900);margin-bottom:2px;letter-spacing:-.01em;}
+.tsh-sub{font-size:12px;color:var(--n500);}
+.tb{padding:14px;}
+
+/* empty state */
+.te{text-align:center;padding:30px 16px;color:var(--n400);}
+.te-ico{width:52px;height:52px;margin:0 auto 12px;background:var(--n100);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.te-ico svg{width:24px;height:24px;stroke:var(--n300);fill:none;stroke-width:1.5;}
+.te p{font-size:13px;line-height:1.7;color:var(--n500);}
+.te-hint{display:inline-flex;align-items:center;gap:5px;margin-top:10px;background:var(--bk-light);border:1px solid var(--bk-lt2);border-radius:var(--rf);padding:5px 13px;font-size:12px;color:var(--bk-bright);font-weight:600;}
+
+/* summary */
+.tsum{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--bk-dark);border-radius:var(--r8);padding:11px 15px;margin-bottom:14px;}
+.tsum-n{font-size:13px;font-weight:800;color:#fff;}
+.tsum-s{font-size:11px;color:rgba(255,255,255,.65);}
+
+/* active offer tags */
+.atags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.atag{display:inline-flex;align-items:center;gap:4px;background:var(--white);border:1px solid var(--bk-lt2);border-radius:var(--rf);padding:3px 9px;font-size:11px;font-weight:600;color:var(--bk-dark);}
+.atag-p{background:var(--bk-mid);color:#fff;border-radius:var(--rf);padding:1px 6px;font-size:9px;font-weight:800;}
+
+/* ═══════════════════ TRAVELER CARD GRID ════════════ */
+.tcg{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+@media(max-width:900px){.tcg{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:460px){.tcg{grid-template-columns:1fr;}}
+
+/* card base */
+.tc{
+  border-radius:var(--r12);overflow:hidden;
+  border:1.5px solid var(--border);background:var(--white);
+  display:flex;flex-direction:column;
+  transition:box-shadow .18s,transform .18s;
+  position:relative;
+}
+.tc:hover{box-shadow:var(--sh2);transform:translateY(-2px);}
+
+/* 10 colour variants */
+.c1{border-color:var(--c1-border);background:linear-gradient(150deg,var(--c1-bg) 0%,#fff 55%);}
+.c2{border-color:var(--c2-border);background:linear-gradient(150deg,var(--c2-bg) 0%,#fff 55%);}
+.c3{border-color:var(--c3-border);background:linear-gradient(150deg,var(--c3-bg) 0%,#fff 55%);}
+.c4{border-color:var(--c4-border);background:linear-gradient(150deg,var(--c4-bg) 0%,#fff 55%);}
+.c5{border-color:var(--c5-border);background:linear-gradient(150deg,var(--c5-bg) 0%,#fff 55%);}
+.c6{border-color:var(--c6-border);background:linear-gradient(150deg,var(--c6-bg) 0%,#fff 55%);}
+.c7{border-color:var(--c7-border);background:linear-gradient(150deg,var(--c7-bg) 0%,#fff 55%);}
+.c8{border-color:var(--c8-border);background:linear-gradient(150deg,var(--c8-bg) 0%,#fff 55%);}
+.c9{border-color:var(--c9-border);background:linear-gradient(150deg,var(--c9-bg) 0%,#fff 55%);}
+.c10{border-color:var(--c10-border);background:linear-gradient(150deg,var(--c10-bg) 0%,#fff 55%);}
+
+/* top bar */
+.tc::before{content:'';display:block;height:3.5px;flex-shrink:0;}
+.c1::before{background:linear-gradient(90deg,#1d4ed8,#60a5fa);}
+.c2::before{background:linear-gradient(90deg,#4338ca,#818cf8);}
+.c3::before{background:linear-gradient(90deg,#059669,#34d399);}
+.c4::before{background:linear-gradient(90deg,#d97706,#fbbf24);}
+.c5::before{background:linear-gradient(90deg,#7c3aed,#c4b5fd);}
+.c6::before{background:linear-gradient(90deg,#be185d,#f9a8d4);}
+.c7::before{background:linear-gradient(90deg,#0e7490,#67e8f9);}
+.c8::before{background:linear-gradient(90deg,#dc2626,#fca5a5);}
+.c9::before{background:linear-gradient(90deg,#15803d,#86efac);}
+.c10::before{background:linear-gradient(90deg,#c2410c,#fdba74);}
+
+/* badge */
+.tc-bdg{position:absolute;top:3.5px;left:0;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px 2px 10px;border-radius:0 var(--rf) var(--rf) 0;line-height:1.5;}
+.c1 .tc-bdg{background:var(--c1-accent);color:#fff;}
+.c2 .tc-bdg{background:var(--c2-accent);color:#fff;}
+.c3 .tc-bdg{background:var(--c3-accent);color:#fff;}
+.c4 .tc-bdg{background:var(--c4-accent);color:#fff;}
+.c5 .tc-bdg{background:var(--c5-accent);color:#fff;}
+.c6 .tc-bdg{background:var(--c6-accent);color:#fff;}
+.c7 .tc-bdg{background:var(--c7-accent);color:#fff;}
+.c8 .tc-bdg{background:var(--c8-accent);color:#fff;}
+.c9 .tc-bdg{background:var(--c9-accent);color:#fff;}
+.c10 .tc-bdg{background:var(--c10-accent);color:#fff;}
+
+/* header */
+.tc-h{padding:22px 12px 9px;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(0,0,0,.05);}
+.tc-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.c1 .tc-av{background:var(--c1-bg);}
+.c2 .tc-av{background:var(--c2-bg);}
+.c3 .tc-av{background:var(--c3-bg);}
+.c4 .tc-av{background:var(--c4-bg);}
+.c5 .tc-av{background:var(--c5-bg);}
+.c6 .tc-av{background:var(--c6-bg);}
+.c7 .tc-av{background:var(--c7-bg);}
+.c8 .tc-av{background:var(--c8-bg);}
+.c9 .tc-av{background:var(--c9-bg);}
+.c10 .tc-av{background:var(--c10-bg);}
+.tc-nm{font-size:12.5px;font-weight:800;color:var(--n900);line-height:1.2;}
+.tc-seg{font-size:10.5px;color:var(--n500);margin-top:2px;}
+
+/* price block */
+.tc-pb{padding:9px 12px 8px;border-bottom:1px solid rgba(0,0,0,.05);}
+.tc-pr{display:flex;align-items:baseline;gap:4px;margin-bottom:5px;}
+.tc-p{font-size:22px;font-weight:900;color:var(--n900);letter-spacing:-.02em;}
+.tc-l{font-size:12px;color:var(--n500);font-weight:500;}
+.tc-orig{font-size:11px;color:var(--n300);text-decoration:line-through;margin-left:4px;}
+.tc-sv{display:inline-flex;align-items:center;gap:3px;border-radius:var(--rf);padding:3px 9px;font-size:11px;font-weight:700;}
+.c1 .tc-sv{background:var(--c1-bg);color:var(--c1-accent);}
+.c2 .tc-sv{background:var(--c2-bg);color:var(--c2-accent);}
+.c3 .tc-sv{background:var(--c3-bg);color:var(--c3-accent);}
+.c4 .tc-sv{background:var(--c4-bg);color:var(--c4-accent);}
+.c5 .tc-sv{background:var(--c5-bg);color:var(--c5-accent);}
+.c6 .tc-sv{background:var(--c6-bg);color:var(--c6-accent);}
+.c7 .tc-sv{background:var(--c7-bg);color:var(--c7-accent);}
+.c8 .tc-sv{background:var(--c8-bg);color:var(--c8-accent);}
+.c9 .tc-sv{background:var(--c9-bg);color:var(--c9-accent);}
+.c10 .tc-sv{background:var(--c10-bg);color:var(--c10-accent);}
+
+/* conditions */
+.tc-body{padding:9px 12px 9px;flex:1;}
+.tc-ct{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--n400);margin-bottom:6px;}
+.tc-conds{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.tc-conds li{display:flex;align-items:flex-start;gap:5px;font-size:11.5px;color:var(--n700);line-height:1.35;}
+.cico{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.cico svg{width:8px;height:8px;stroke:#fff;stroke-width:3;fill:none;}
+.c1 .cico{background:var(--c1-accent);}
+.c2 .cico{background:var(--c2-accent);}
+.c3 .cico{background:var(--c3-accent);}
+.c4 .cico{background:var(--c4-accent);}
+.c5 .cico{background:var(--c5-accent);}
+.c6 .cico{background:var(--c6-accent);}
+.c7 .cico{background:var(--c7-accent);}
+.c8 .cico{background:var(--c8-accent);}
+.c9 .cico{background:var(--c9-accent);}
+.c10 .cico{background:var(--c10-accent);}
+
+/* offer tags */
+.tc-off{padding:5px 12px 8px;display:flex;flex-wrap:wrap;gap:4px;}
+.tc-ot{display:inline-block;background:rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.07);border-radius:var(--r4);padding:2px 6px;font-size:10px;color:var(--n600);font-weight:600;}
+
+/* footer */
+.tc-ft{padding:7px 12px;border-top:1px solid rgba(0,0,0,.05);display:flex;align-items:center;justify-content:space-between;}
+.edot{width:7px;height:7px;border-radius:50%;background:var(--g-mid);flex-shrink:0;}
+.etxt{font-size:11px;font-weight:700;color:var(--g-dark);display:flex;align-items:center;gap:4px;}
+.cnt-badge{font-size:10px;font-weight:700;color:var(--n400);}
+
+/* ═══════════════════ STANDARD RATE ════════════════ */
+.sr-card{
+  background:linear-gradient(135deg,var(--sr-bg) 0%,#fff 70%);
+  border:2px solid var(--sr-border);
+  border-radius:var(--r12);padding:16px;margin-top:16px;
+  box-shadow:0 2px 10px rgba(245,200,66,.2);
+}
+.sr-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.sr-badge{
+  background:linear-gradient(135deg,#d97706,#f59e0b);
+  color:#fff;font-size:10px;font-weight:800;
+  padding:3px 10px;border-radius:var(--rf);
+  letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:0 2px 6px rgba(217,119,6,.3);
+}
+.sr-title{font-size:14px;font-weight:800;color:var(--n900);}
+.sr-desc{font-size:12px;color:var(--n500);margin-bottom:14px;line-height:1.5;}
+
+/* Person selector */
+.sr-persons{display:flex;gap:8px;margin-bottom:14px;}
+.sr-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:10px 6px;
+  border:2px solid var(--border);border-radius:var(--r8);
+  background:var(--white);cursor:pointer;
+  transition:all .15s;-webkit-tap-highlight-color:transparent;
+  font-family:inherit;
+}
+.sr-btn:active{transform:scale(.95);}
+.sr-btn.sel{
+  border-color:var(--sr-border);
+  background:var(--sr-bg);
+  box-shadow:0 2px 8px rgba(245,200,66,.3);
+}
+.sr-btn-ico{font-size:18px;line-height:1;}
+.sr-btn-lbl{font-size:11px;font-weight:700;color:var(--n600);}
+.sr-btn-sub{font-size:10px;color:var(--n400);}
+.sr-btn.sel .sr-btn-lbl{color:var(--sr-dark);}
+.sr-btn.sel .sr-btn-sub{color:var(--sr-accent);}
+
+/* Discount row for 1 & 2 persons */
+.sr-disc-rows{display:flex;flex-direction:column;gap:8px;}
+.sr-dr{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:var(--r8);
+  background:rgba(255,255,255,.7);border:1px solid rgba(245,200,66,.4);
+  transition:opacity .2s;
+}
+.sr-dr.hidden{opacity:.35;pointer-events:none;}
+.sr-dr-ico{font-size:16px;flex-shrink:0;}
+.sr-dr-lbl{flex:1;font-size:13px;color:var(--n700);font-weight:500;}
+.sr-dr .df{opacity:1;pointer-events:auto;}
+
+/* Info chip inside Standard Rate */
+.sr-info{
+  display:flex;align-items:center;gap:6px;
+  margin-top:12px;padding:8px 11px;
+  background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);
+  border-radius:var(--r8);font-size:11.5px;color:var(--sr-dark);
+}
+.sr-info svg{flex-shrink:0;width:13px;height:13px;stroke:var(--sr-accent);fill:none;stroke-width:2;stroke-linecap:round;}
+
+/* ═══════════════════ MOBILE BAR ════════════════════ */
+.mbar{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:2px solid var(--bk-mid);padding:10px 18px;padding-bottom:calc(10px + var(--sb));z-index:400;box-shadow:0 -3px 16px rgba(0,0,0,.12);}
+.mbar-in{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto;}
+.ml .mlbl{font-size:10px;color:var(--n400);font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.mprz{font-size:25px;font-weight:900;color:var(--n900);letter-spacing:-.02em;line-height:1;}
+.mprz.empty{font-size:14px;font-weight:400;color:var(--n400);}
+.mpcur{font-size:12px;font-weight:500;color:var(--n400);}
+.msv{font-size:11.5px;color:var(--g-mid);font-weight:700;margin-top:2px;}
+.mdisc{font-size:17px;font-weight:900;color:var(--bk-mid);}
+@media(max-width:760px){.rp{display:none;}.mbar{display:block;}.page{padding-top:12px;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    <div>
+      <div class="hdr-name">Price<em>Lab</em></div>
+      <div class="hdr-tag">Simulator Tarif & Reduceri</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-in">
+      <div class="hero-row">
+        <div class="hero-ico">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <div class="hero-h1">Simulator de Preț cu Reduceri</div>
+		  <script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/service-worker.js");
+}
+</script>
+          <div class="hero-sub">Generează automat toate combinațiile de pachete pentru fiecare segment de client</div>
+        </div>
+      </div>
+      <div class="hero-div"></div>
+      <div class="hero-desc">
+        Activează oricare reduceri — <strong>PriceLab</strong> generează automat <strong>toate combinațiile posibile</strong> de 1, 2 sau 3 oferte cumulate și afișează câte un pachet pentru fiecare segment de călător eligibil.
+      </div>
+      <div class="hero-pills">
+        <span class="hero-pill">⚡ Calcul în timp real</span>
+        <span class="hero-pill">🎯 Combinații 1–3 oferte</span>
+        <span class="hero-pill">💰 Economie în lei</span>
+        <span class="hero-pill">📱 Mobile friendly</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mg">
+    <!-- ═══ LEFT COL ══════════════════════════════════ -->
+    <div>
+
+      <!-- STEP 1 -->
+      <div class="pcard">
+        <div class="pch"><div class="sc"><span class="sn">1</span>Pasul 1 — Tarif de bază</div></div>
+        <div class="pcb">
+          <div class="pcs">Introduceți tariful pe noapte, fără taxe și comisioane.</div>
+          <div class="rw" id="rateWrap">
+            <input type="number" id="baseRate" placeholder="ex: 350" min="0" inputmode="decimal" oninput="calc()">
+            <div class="rc">RON</div>
+          </div>
+          <div class="em" id="baseErr">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Introduceți mai întâi tariful de bază
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="pcard">
+        <div class="pch"><div class="sc"><span class="sn">2</span>Pasul 2 — Configurați reducerile</div></div>
+        <div class="pcb">
+          <div class="pcs">Activați reducerile dorite. <strong>Nu modifică tarifele reale din extranet.</strong></div>
+
+          <div class="sec" style="margin-top:16px">
+            <div class="stit">Premium Programmes</div>
+            <div class="ssub">Stacks cu targeting, portfolio și campaign deals.</div>
+            <div class="dr" id="dr-genius">
+              <label class="tog"><input type="checkbox" id="tog-genius" onchange="tog('genius')"><span class="tt"></span></label>
+              <span class="dl">Genius (nivel 1, 2, 3)</span>
+              <div class="gs" id="gs-genius">
+                <select id="val-genius" onchange="calc()">
+                  <option value="10">10</option><option value="15">15</option>
+                  <option value="20">20</option><option value="25">25</option>
+                </select>
+                <span class="gsp">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sdiv"></div>
+          <div class="sec">
+            <div class="stit">Targeting <span class="id">i</span></div>
+            <div class="ssub">Stacks cu Genius și portfolio deals.</div>
+            <div class="dr" id="dr-mobile">
+              <label class="tog"><input type="checkbox" id="tog-mobile" onchange="tog('mobile')"><span class="tt"></span></label>
+              <span class="dl">Tarif pentru mobil</span>
+              <div class="df" id="df-mobile"><input type="number" id="val-mobile" value="10" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+            <div class="dr" id="dr-country">
+              <label class="tog"><input type="checkbox" id="tog-country" onchange="tog('country')"><span class="tt"></span></label>
+              <span class="dl">Tarif geo (în funcție de țară)</span>
+              <div class="df" id="df-country"><input type="number" id="val-country" value="10" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+          </div>
+
+          <div class="sdiv"></div>
+          <div class="sec">
+            <div class="stit">Campaign deals <span class="id">i</span></div>
+            <div class="ssub">Stacks cu Genius only.</div>
+            <div class="dr" id="dr-escapade">
+              <label class="tog"><input type="checkbox" id="tog-escapade" onchange="tog('escapade')"><span class="tt"></span></label>
+              <span class="dl">Ofertă pentru escapade</span>
+              <div class="df" id="df-escapade"><input type="number" id="val-escapade" value="20" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+            <div class="dr" id="dr-newyear">
+              <label class="tog"><input type="checkbox" id="tog-newyear" onchange="tog('newyear')"><span class="tt"></span></label>
+              <span class="dl">Ofertă de început de an 2026</span>
+              <div class="df" id="df-newyear"><input type="number" id="val-newyear" value="20" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+          </div>
+
+          <div class="sdiv"></div>
+          <div class="sec">
+            <div class="stit">Portfolio deals <span class="id">i</span></div>
+            <div class="ssub">Stacks cu Genius și targeting.</div>
+            <div class="dr" id="dr-basic">
+              <label class="tog"><input type="checkbox" id="tog-basic" onchange="tog('basic')"><span class="tt"></span></label>
+              <span class="dl">Ofertă Basic</span>
+              <div class="df" id="df-basic"><input type="number" id="val-basic" value="10" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+            <div class="dr" id="dr-lastminute">
+              <label class="tog"><input type="checkbox" id="tog-lastminute" onchange="tog('lastminute')"><span class="tt"></span></label>
+              <span class="dl">Ofertă last minute</span>
+              <div class="df" id="df-lastminute"><input type="number" id="val-lastminute" value="10" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+            <div class="dr" id="dr-early">
+              <label class="tog"><input type="checkbox" id="tog-early" onchange="tog('early')"><span class="tt"></span></label>
+              <span class="dl">Ofertă rezervări timpurii</span>
+              <div class="df" id="df-early"><input type="number" id="val-early" value="10" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+          </div>
+
+          <div class="sdiv"></div>
+          <div class="sec">
+            <div class="stit">Deep deals <span class="id">i</span></div>
+            <div class="ssub">Nu se cumulează cu alte reduceri.</div>
+            <div class="dr" id="dr-limited">
+              <label class="tog"><input type="checkbox" id="tog-limited" onchange="tog('limited')"><span class="tt"></span></label>
+              <span class="dl">Ofertă limitată</span>
+              <div class="df" id="df-limited"><input type="number" id="val-limited" value="30" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+          </div>
+
+          <div class="sdiv"></div>
+          <div class="pc">
+            <div class="pc-head"><span class="pb">Personal</span><span class="ptit">Personal Deals</span></div>
+            <div class="psub">Selectați planul și setați reducerea personalizată.</div>
+            <div class="pills">
+              <button class="pill" data-plan="2"  onclick="selPlan(this)">2 Day Plan</button>
+              <button class="pill" data-plan="3"  onclick="selPlan(this)">3 Day Plan</button>
+              <button class="pill" data-plan="5"  onclick="selPlan(this)">5 Day Plan</button>
+              <button class="pill" data-plan="7"  onclick="selPlan(this)">7 Day Plan</button>
+              <button class="pill" data-plan="10" onclick="selPlan(this)">10 Day Plan</button>
+            </div>
+            <div class="prow">
+              <label class="tog"><input type="checkbox" id="tog-personal" onchange="tog('personal')"><span class="tt"></span></label>
+              <span class="plbl" id="p-lbl">Reducere Plan Personal</span>
+              <div class="df" id="df-personal"><input type="number" id="val-personal" value="15" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+            </div>
+          </div>
+
+          <div class="sdiv"></div>
+
+          <!-- STANDARD RATE -->
+          <div class="sr-card">
+            <div class="sr-head">
+              <span class="sr-badge">Standard Rate</span>
+              <span class="sr-title">Tarif Standard per Persoane</span>
+            </div>
+            <div class="sr-desc">
+              Tariful de bază este setat pentru <strong>3 persoane</strong>. Selectați numărul de persoane pentru a aplica automat reducerea corespunzătoare. Se cumulează cu toate celelalte oferte active.
+            </div>
+
+            <!-- Person selector buttons -->
+            <div class="sr-persons">
+              <button class="sr-btn" data-persons="1" onclick="selPersons(this)">
+                <span class="sr-btn-ico">🧑</span>
+                <span class="sr-btn-lbl">1 Persoană</span>
+                <span class="sr-btn-sub">Reducere 1P</span>
+              </button>
+              <button class="sr-btn sel" data-persons="2" onclick="selPersons(this)">
+                <span class="sr-btn-ico">👫</span>
+                <span class="sr-btn-lbl">2 Persoane</span>
+                <span class="sr-btn-sub">Reducere 2P</span>
+              </button>
+              <button class="sr-btn" data-persons="3" onclick="selPersons(this)">
+                <span class="sr-btn-ico">👨‍👩‍👦</span>
+                <span class="sr-btn-lbl">3 Persoane</span>
+                <span class="sr-btn-sub">Tarif complet</span>
+              </button>
+            </div>
+
+            <!-- Discount fields -->
+            <div class="sr-disc-rows">
+              <div class="sr-dr" id="sr-dr-1">
+                <span class="sr-dr-ico">🧑</span>
+                <span class="sr-dr-lbl">Reducere pentru 1 persoană</span>
+                <div class="df on" id="df-sr1"><input type="number" id="val-sr1" value="30" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+              </div>
+              <div class="sr-dr" id="sr-dr-2">
+                <span class="sr-dr-ico">👫</span>
+                <span class="sr-dr-lbl">Reducere pentru 2 persoane</span>
+                <div class="df on" id="df-sr2"><input type="number" id="val-sr2" value="15" min="1" max="99" oninput="calc()"><span class="dfp">%</span></div>
+              </div>
+            </div>
+
+            <div class="sr-info">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span id="sr-info-txt">2 persoane selectate — reducere de <strong id="sr-info-pct">15%</strong> față de tariful pentru 3 persoane.</span>
+            </div>
+          </div>
+          <!-- /STANDARD RATE -->
+
+          <button class="mdb-btn" id="mdbBtn" onclick="togMdb()">▼ Detalii calcul</button>
+          <div class="mdb-panel" id="mdbPanel">
+            <div class="bkh">Reduceri aplicate</div>
+            <div id="mdbRows"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRAVELER SECTION -->
+      <div class="ts">
+        <div class="tsh">
+          <div class="tsh-ico">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div class="tsh-tit">Pachete Călători Eligibili</div>
+            <div class="tsh-sub">Toate combinațiile posibile de 1–3 oferte, câte un pachet per segment</div>
+          </div>
+        </div>
+        <div class="tb" id="travBody">
+          <div class="te">
+            <div class="te-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <p>Activați una sau mai multe reduceri<br>pentru a genera pachetele de călători.</p>
+            <span class="te-hint">🎯 Fiecare combinație = un segment de client</span>
+          </div>
+        </div>
+      </div>
+    </div><!-- /left -->
+
+    <!-- ═══ RIGHT COL ════════════════════════════════ -->
+    <div>
+      <div class="rp">
+        <div class="rph"><div class="sc"><span class="sn">✓</span>Rezultat Calcul</div></div>
+        <div class="rpb">
+          <p class="r-intro">Tariful maxim redus cu toate ofertele active cumulate, fără taxe.</p>
+          <p class="r-lbl">Tarif final redus</p>
+          <div class="r-price empty" id="rPrice">—</div>
+          <div class="svbox" id="svbox">
+            <span class="sv-ico">💰</span>
+            <div>
+              <div class="sv-lbl">Economie totală</div>
+              <div class="sv-amt" id="svAmt">—</div>
+              <div class="sv-pct" id="svPct"></div>
+            </div>
+          </div>
+          <div id="rdl" style="display:none" class="rdl"></div>
+          <div class="ib" id="ib"><span class="ib-ico">ℹ</span><span id="ibTxt"></span></div>
+          <div class="bk" id="bkSec">
+            <div class="bkh">Detalii reduceri</div>
+            <div id="bkRows"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BAR -->
+<div class="mbar">
+  <div class="mbar-in">
+    <div class="ml">
+      <div class="mlbl">Tarif final</div>
+      <div class="mprz empty" id="mobP">Introduceți tariful</div>
+      <div class="msv" id="mobSv"></div>
+    </div>
+    <div><div class="mdisc" id="mobD"></div></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   STATE & HELPERS
+═══════════════════════════════════════════════════ */
+let planVal   = null;
+let srPersons = 2; // default 2 persons selected
+const isOn  = k => !!document.getElementById('tog-'+k)?.checked;
+const getN  = id => parseFloat(document.getElementById(id)?.value) || 0;
+const fmt   = n => n.toLocaleString('ro-RO', {minimumFractionDigits:2, maximumFractionDigits:2});
+const CHK   = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+/* ═══════════════════════════════════════════════════
+   TOGGLE HANDLER
+═══════════════════════════════════════════════════ */
+function tog(k){
+  const on = isOn(k);
+  ['df-','gs-','dr-'].forEach(p=>{
+    const el = document.getElementById(p+k);
+    if(!el) return;
+    if(p==='dr-') el.classList.toggle('on', on);
+    else          el.classList.toggle('on', on);
+  });
+  calc();
+}
+function selPlan(b){
+  document.querySelectorAll('.pill').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel'); planVal = b.dataset.plan;
+  document.getElementById('p-lbl').textContent = 'Reducere '+planVal+' Day Plan';
+  calc();
+}
+
+function selPersons(b){
+  document.querySelectorAll('.sr-btn').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');
+  srPersons = parseInt(b.dataset.persons);
+  calc();
+}
+
+/* ═══════════════════════════════════════════════════
+   BUILD ALL ACTIVE INDIVIDUAL DISCOUNTS
+   KEY FIX: every toggle = a separate entry in ap[].
+   No collapsing of campaign/portfolio into one winner.
+   The price-calculation for the MAIN result still uses
+   stacking logic, but the traveler cards get ALL keys.
+═══════════════════════════════════════════════════ */
+function buildAp(){
+  const ap = [];
+  if(isOn('limited')){
+    ap.push({key:'limited', label:'Ofertă limitată', short:'Deep', pct:getN('val-limited'), type:'deep'});
+    return ap;
+  }
+  if(isOn('genius'))    ap.push({key:'genius',    label:'Genius nivel 1/2/3',    short:'Genius',    pct:getN('val-genius'),    type:'premium'});
+  if(isOn('mobile'))    ap.push({key:'mobile',    label:'Tarif mobil',           short:'Mobil',     pct:getN('val-mobile'),    type:'targeting'});
+  if(isOn('country'))   ap.push({key:'country',   label:'Tarif geo',             short:'Geo',       pct:getN('val-country'),   type:'targeting'});
+  if(isOn('escapade'))  ap.push({key:'escapade',  label:'Ofertă escapade',       short:'Escapade',  pct:getN('val-escapade'),  type:'campaign'});
+  if(isOn('newyear'))   ap.push({key:'newyear',   label:'Ofertă an nou 2026',    short:'An nou',    pct:getN('val-newyear'),   type:'campaign'});
+  if(isOn('basic'))     ap.push({key:'basic',     label:'Ofertă Basic',          short:'Basic',     pct:getN('val-basic'),     type:'portfolio'});
+  if(isOn('lastminute'))ap.push({key:'lastminute',label:'Ofertă last minute',    short:'Last min',  pct:getN('val-lastminute'),type:'portfolio'});
+  if(isOn('early'))     ap.push({key:'early',     label:'Ofertă early booking',  short:'Early',     pct:getN('val-early'),     type:'portfolio'});
+  if(isOn('personal') && planVal)
+                        ap.push({key:'personal',  label:planVal+' Day Plan',     short:'Personal',  pct:getN('val-personal'),  type:'personal'});
+  // Standard Rate — always active when persons < 3
+  if(srPersons === 2){
+    const p2 = getN('val-sr2');
+    ap.push({key:'sr2', label:'Standard Rate (2 pers.)', short:'Std 2P', pct:p2, type:'standard'});
+  } else if(srPersons === 1){
+    const p1 = getN('val-sr1');
+    ap.push({key:'sr1', label:'Standard Rate (1 pers.)', short:'Std 1P', pct:p1, type:'standard'});
+  }
+  return ap;
+}
+
+/* ═══════════════════════════════════════════════════
+   PRICE CALC FOR MAIN RESULT
+   Uses proper stacking (campaign picks best, portfolio picks best)
+═══════════════════════════════════════════════════ */
+function calcMainPrice(ap, base){
+  if(!ap.length) return base;
+  if(ap[0].type==='deep') return base * (1 - ap[0].pct/100);
+  let p = base;
+  ap.filter(a=>a.type==='premium').forEach(a=>{ p *= 1-a.pct/100; });
+  ap.filter(a=>a.type==='targeting').forEach(a=>{ p *= 1-a.pct/100; });
+  const camps = ap.filter(a=>a.type==='campaign');
+  if(camps.length){ const best=camps.reduce((mx,a)=>a.pct>mx.pct?a:mx,camps[0]); p*=1-best.pct/100; }
+  const ports = ap.filter(a=>a.type==='portfolio');
+  if(ports.length){ const best=ports.reduce((mx,a)=>a.pct>mx.pct?a:mx,ports[0]); p*=1-best.pct/100; }
+  ap.filter(a=>a.type==='personal').forEach(a=>{ p *= 1-a.pct/100; });
+  ap.filter(a=>a.type==='standard').forEach(a=>{ p *= 1-a.pct/100; });
+  return p;
+}
+
+/* ═══════════════════════════════════════════════════
+   COMBINATIONS ENGINE — subsets size 1, 2, 3
+═══════════════════════════════════════════════════ */
+function allSubsets(arr, maxSize){
+  const result = [];
+  function helper(start, current){
+    if(current.length >= 1) result.push([...current]);
+    if(current.length >= maxSize) return;
+    for(let i=start; i<arr.length; i++){
+      helper(i+1, [...current, arr[i]]);
+    }
+  }
+  helper(0, []);
+  return result;
+}
+
+/* price for a subset — simple multiplicative (each offer in subset) */
+function priceForSubset(keys, ap, base){
+  let p = base;
+  ap.forEach(a=>{ if(keys.includes(a.key)) p *= 1-a.pct/100; });
+  return p;
+}
+
+/* ═══════════════════════════════════════════════════
+   METADATA
+═══════════════════════════════════════════════════ */
+const CM = {
+  genius:    {e:'⭐', c:'Călător Genius nivel 1, 2 sau 3'},
+  mobile:    {e:'📱', c:'Rezervă de pe dispozitiv mobil'},
+  country:   {e:'🌍', c:'Localizat în țară geo-vizată'},
+  escapade:  {e:'🏖️', c:'Eligibil ofertă escapade'},
+  newyear:   {e:'🎆', c:'Eligibil ofertă an nou 2026'},
+  basic:     {e:'🏷️', c:'Eligibil ofertă Basic'},
+  lastminute:{e:'⚡', c:'Rezervă cu max 48h înainte de check-in'},
+  early:     {e:'📅', c:'Rezervă cu 60+ zile înainte de check-in'},
+  personal:  {e:'🎯', c:'Plan personal de sejur activ'},
+  limited:   {e:'🔒', c:'Orice călător (ofertă fără condiții)'},
+  sr1:       {e:'🧑', c:'1 persoană — tarif Standard Rate redus'},
+  sr2:       {e:'👫', c:'2 persoane — tarif Standard Rate redus'},
+};
+
+const SEG_NAMES = {
+  1:{genius:'Fanul Genius',mobile:'Utilizatorul Mobil',country:'Călătorul Geo',escapade:'Amantul Vacanțelor',newyear:'Entuziast An Nou',basic:'Clientul Basic',lastminute:'Spontanul Last Min',early:'Planificatorul Fidel',personal:'Clientul Personal',limited:'Orice Călător',sr1:'Singur - Standard Rate',sr2:'Cuplu - Standard Rate'},
+  2:'Duo Eligibil',
+  3:'Trio Premium',
+};
+
+const VARS = ['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
+const AVAT = {genius:'⭐',mobile:'📱',country:'🌍',escapade:'🏖️',newyear:'🎆',basic:'🏷️',lastminute:'⚡',early:'📅',personal:'🎯',limited:'🔒',sr1:'🧑',sr2:'👫'};
+const BDGS = {1:'1 Ofertă',2:'2 Oferte',3:'3 Oferte'};
+
+/* ═══════════════════════════════════════════════════
+   BUILD GROUPS
+═══════════════════════════════════════════════════ */
+function buildGroups(ap, base){
+  if(!ap.length) return [];
+
+  /* Deep deal → single group */
+  if(ap[0].type==='deep'){
+    const price = base*(1-ap[0].pct/100);
+    return [{
+      keys:[ap[0].key], price, saving:base-price,
+      pct:Math.round((base-price)/base*1000)/10,
+      offers:[ap[0]], conds:[{e:CM[ap[0].key].e, c:CM[ap[0].key].c}],
+      sz:1, vidx:0
+    }];
+  }
+
+  const keys = ap.map(a=>a.key);
+  const subsets = allSubsets(keys, 3); /* all combos of size 1–3 */
+
+  /* Build group objects, dedup by exact key-set (not price) */
+  const seen = new Set();
+  const groups = [];
+  subsets.forEach(ks=>{
+    const sig = [...ks].sort().join('|');
+    if(seen.has(sig)) return;
+    seen.add(sig);
+    const usedAp = ap.filter(a=>ks.includes(a.key));
+    const price  = priceForSubset(ks, ap, base);
+    const saving = base - price;
+    const pct    = Math.round(saving/base*1000)/10;
+    const conds  = usedAp.map(a=>({e:CM[a.key]?.e||'✓', c:CM[a.key]?.c||a.label}));
+    groups.push({keys:ks, price, saving, pct, offers:usedAp, conds, sz:ks.length});
+  });
+
+  /* Sort: most offers first (3→2→1), then by best saving */
+  groups.sort((a,b)=> b.sz-a.sz || b.saving-a.saving);
+
+  /* Assign variant index (cycle through 10 colours) */
+  groups.forEach((g,i)=>{ g.vidx=i%10; });
+
+  return groups;
+}
+
+/* ═══════════════════════════════════════════════════
+   RENDER TRAVELER CARDS
+═══════════════════════════════════════════════════ */
+function renderTravelers(groups, ap, base){
+  const body = document.getElementById('travBody');
+  if(!groups.length){
+    body.innerHTML=`<div class="te">
+      <div class="te-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d1d1d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <p>Activați una sau mai multe reduceri<br>pentru a genera pachetele de călători.</p>
+      <span class="te-hint">🎯 Fiecare combinație = un segment de client</span>
+    </div>`;
+    return;
+  }
+
+  /* Active offer tags */
+  let html = `<div class="atags">`;
+  ap.forEach(a=>{ html+=`<div class="atag">${a.short}<span class="atag-p">-${a.pct}%</span></div>`; });
+  html += `</div>`;
+
+  /* Summary bar */
+  const n3=groups.filter(g=>g.sz===3).length;
+  const n2=groups.filter(g=>g.sz===2).length;
+  const n1=groups.filter(g=>g.sz===1).length;
+  let sumParts=[];
+  if(n3) sumParts.push(`${n3}×3 oferte`);
+  if(n2) sumParts.push(`${n2}×2 oferte`);
+  if(n1) sumParts.push(`${n1}×1 ofertă`);
+  html += `<div class="tsum">
+    <span class="tsum-n">🎯 ${groups.length} pachete de călători generate</span>
+    <span class="tsum-s">${sumParts.join(' · ')}</span>
+  </div>`;
+
+  html += `<div class="tcg">`;
+  groups.forEach((g, idx)=>{
+    const v   = VARS[g.vidx];
+    const dom = g.keys[0]; /* dominant key for naming */
+    const nm  = g.sz===1 ? (SEG_NAMES[1][dom]||'Călător Eligibil')
+              : g.sz===2 ? 'Duo Eligibil'
+              : 'Trio Premium';
+    const av  = AVAT[dom] || '👤';
+    const bdg = BDGS[g.sz];
+    const cH  = g.conds.map(c=>`<li><span class="cico">${CHK}</span><span>${c.e} ${c.c}</span></li>`).join('');
+    const oH  = g.offers.map(o=>`<span class="tc-ot">-${o.pct}% ${o.short}</span>`).join('');
+    html += `
+    <div class="tc ${v}">
+      <span class="tc-bdg">${bdg}</span>
+      <div class="tc-h">
+        <div class="tc-av">${av}</div>
+        <div>
+          <div class="tc-nm">Pachet ${idx+1} · ${nm}</div>
+          <div class="tc-seg">${g.conds.length} condiți${g.conds.length===1?'e':'i'} de eligibilitate</div>
+        </div>
+      </div>
+      <div class="tc-pb">
+        <div class="tc-pr">
+          <span class="tc-p">${fmt(g.price)}</span>
+          <span class="tc-l">lei</span>
+          <span class="tc-orig">${fmt(base)} lei</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:4px">
+          <span class="tc-sv">💰 ${fmt(g.saving)} lei economie</span>
+          <span style="font-size:10px;color:var(--n400);font-weight:700">-${g.pct}%</span>
+        </div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-ct">Condiții de eligibilitate</div>
+        <ul class="tc-conds">${cH}</ul>
+      </div>
+      <div class="tc-off">${oH}</div>
+      <div class="tc-ft">
+        <div style="display:flex;align-items:center;gap:5px">
+          <div class="edot"></div>
+          <span class="etxt">Preț eligibil</span>
+        </div>
+        <span class="cnt-badge">${g.sz} ofert${g.sz===1?'ă':'e'}</span>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  body.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════
+   BREAKDOWN HTML
+═══════════════════════════════════════════════════ */
+function bkHtml(base, ap, price){
+  let h = `<div class="bkr base"><span>Tarif de bază (3 pers.)</span><span class="bkv">${fmt(base)} lei</span></div>`;
+  // Show standard rate first if present
+  const srEntry = ap.find(a=>a.type==='standard');
+  if(srEntry){
+    h += `<div class="bkr" style="color:#b45309"><span>📊 ${srEntry.label}</span><span class="bkv" style="color:#b45309">−${srEntry.pct}%</span></div>`;
+  }
+  ap.filter(a=>a.type!=='standard').forEach(a=>{
+    h+=`<div class="bkr"><span>${a.label}</span><span class="bkv">−${a.pct}%</span></div>`;
+  });
+  h += `<div class="bkr tot"><span>Tarif final</span><span class="bkv">${fmt(price)} lei</span></div>`;
+  return h;
+}
+
+function refreshSrInfo(){
+  const dr1 = document.getElementById('sr-dr-1');
+  const dr2 = document.getElementById('sr-dr-2');
+  const infoEl = document.getElementById('sr-info-txt');
+  if(!dr1||!dr2||!infoEl) return;
+  if(srPersons===3){
+    dr1.classList.add('hidden'); dr2.classList.add('hidden');
+    infoEl.innerHTML='3 persoane selectate — <strong>tarif complet</strong>, fără reducere per persoane.';
+  } else if(srPersons===2){
+    dr1.classList.add('hidden'); dr2.classList.remove('hidden');
+    const p2=getN('val-sr2');
+    infoEl.innerHTML=`2 persoane selectate — reducere de <strong>${p2}%</strong> față de tariful pentru 3 persoane.`;
+  } else {
+    dr1.classList.remove('hidden'); dr2.classList.add('hidden');
+    const p1=getN('val-sr1');
+    infoEl.innerHTML=`1 persoană selectată — reducere de <strong>${p1}%</strong> față de tariful pentru 3 persoane.`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   MAIN CALC
+═══════════════════════════════════════════════════ */
+function calc(){
+  const base = parseFloat(document.getElementById('baseRate').value);
+  const rw   = document.getElementById('rateWrap');
+  const err  = document.getElementById('baseErr');
+  if(!base || base<=0){ err.classList.add('show'); rw.classList.add('err'); emptyState(); return; }
+  err.classList.remove('show'); rw.classList.remove('err');
+
+  refreshSrInfo();
+
+  const ap     = buildAp();
+  const p      = calcMainPrice(ap, base);
+  const saving = base - p;
+  const td     = Math.round(saving/base*1000)/10;
+  const bk     = bkHtml(base, ap, p);
+
+  /* Desktop result */
+  const pr = document.getElementById('rPrice');
+  pr.className = 'r-price';
+  pr.innerHTML = fmt(p)+' <span class="r-cur">lei</span>';
+
+  const sb = document.getElementById('svbox');
+  if(saving>0.01){
+    sb.classList.add('show');
+    const persLabel = srPersons===1?'1 persoană':srPersons===2?'2 persoane':'3 persoane';
+    document.getElementById('svAmt').textContent = fmt(saving)+' lei';
+    document.getElementById('svPct').textContent = 'Reducere totală cumulată: '+td+'% · '+persLabel;
+  } else sb.classList.remove('show');
+
+  const dl = document.getElementById('rdl');
+  if(td>0){ dl.style.display='block'; dl.innerHTML=`Discount cumulat: <strong>${td}%</strong> · ${srPersons===1?'1 pers.':srPersons===2?'2 pers.':'3 pers.'}`; }
+  else dl.style.display='none';
+
+  const ib = document.getElementById('ib');
+  if(ap.filter(a=>a.type!=='standard').length){ ib.classList.add('show'); document.getElementById('ibTxt').innerHTML=`Tariful redus este vizibil numai călătorilor <strong>eligibili</strong> pentru ofertele active.`; }
+  else ib.classList.remove('show');
+
+  document.getElementById('bkSec').classList.add('show');
+  document.getElementById('bkRows').innerHTML = bk;
+
+  renderTravelers(buildGroups(ap, base), ap, base);
+
+  document.getElementById('mdbRows').innerHTML = bk;
+  document.getElementById('mdbBtn').style.display = ap.length ? 'inline-block' : 'none';
+  const mp = document.getElementById('mobP');
+  mp.className = 'mprz';
+  mp.innerHTML = fmt(p)+' <span class="mpcur">lei</span>';
+  document.getElementById('mobD').textContent  = td>0 ? '−'+td+'%' : '';
+  document.getElementById('mobSv').textContent = saving>0.01 ? 'Economie: '+fmt(saving)+' lei' : '';
+}
+
+function emptyState(){
+  document.getElementById('rPrice').className='r-price empty';
+  document.getElementById('rPrice').innerHTML='—';
+  document.getElementById('svbox').classList.remove('show');
+  document.getElementById('rdl').style.display='none';
+  document.getElementById('ib').classList.remove('show');
+  document.getElementById('bkSec').classList.remove('show');
+  document.getElementById('mdbBtn').style.display='none';
+  const mp = document.getElementById('mobP');
+  mp.className='mprz empty'; mp.textContent='Introduceți tariful';
+  document.getElementById('mobD').textContent='';
+  document.getElementById('mobSv').textContent='';
+  refreshSrInfo();
+  renderTravelers([],[],0);
+}
+
+function togMdb(){
+  const p=document.getElementById('mdbPanel'), b=document.getElementById('mdbBtn');
+  const o=p.classList.toggle('open');
+  b.textContent=o?'▲ Ascunde detalii':'▼ Detalii calcul';
+}
+
+// Init: apply default state on load
+refreshSrInfo();
+
+// ── Service Worker Registration ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.warn('SW registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
